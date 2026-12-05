@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "title": "Craft Wokwi",
+    "description": "把本地 Craft Anything CLI 接入 DeepSeek Harness（mcp__craft__* 工具），并内置拆解 Wokwi 电子仿真器的方案与知识包：界面捕获、交互录制、前端解剖、diagram.json 格式，以及复刻预设。"
+  },
+  "page": {
+    "title": "Craft Wokwi",
+    "intro": "用 Craft Anything 拆解 Wokwi，再让编码智能体重建你自己的 Wokwi 风格仿真器。",
+    "cli": "命令行",
+    "mcp": "MCP 工具",
+    "project": "项目目录",
+    "refresh": "刷新",
+    "missing": "还没有安装 craft-anything-cli。请调用 craft_install 工具（或 scripts/install-cli.mjs / install-cli.ps1）下载，然后重新加载插件。",
+    "recipes": "拆解方案",
+    "knowledge": "知识包",
+    "mode": "分析模式",
+    "clean": "净室：不读取目标内部内容，只看访客可见的部分。",
+    "deep": "Deep：可读代码、文件与页面源码，供私有使用。"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "id": "wokwi-recipes",
+  "version": "1.0.0",
+  "intro": {
+    "en": "Run the steps through the MCP bridge (mcp__craft__<tool>) so one session keeps its state: a browser opened by web_site_open is captured by the next step, and evidence accumulates. The dashed CLI form (craft-anything-cli <tool> --json '...') is a one-shot process — only use it for stateless calls like engines_list or settings_set.",
+    "zh": "步骤请通过 MCP 桥接执行（mcp__craft__<tool>），让一个会话保持状态：web_site_open 打开的浏览器会被下一步捕获，证据也会持续累积。CLI 形式（craft-anything-cli <tool> --json '...'）是一次性进程——只适合无状态调用，如 engines_list、settings_set。"
+  },
+  "recipes": [
+    {
+      "id": "ui-capture",
+      "title": { "en": "Dissect the Wokwi UI (clean room)", "zh": "拆解 Wokwi 界面（净室）" },
+      "mode": "clean",
+      "goal": {
+        "en": "Capture the simulator pages at three widths with screenshots, rendered HTML, design tokens and every opened menu state.",
+        "zh": "在三种宽度下捕获仿真器页面：截图、渲染 HTML、设计令牌，以及所有展开的菜单状态。"
+      },
+      "steps": [
+        { "tool": "web_site_open", "args": { "url": "https://wokwi.com", "widths": [1280, 768, 390] }, "why": "private browser at three window widths" },
+        { "tool": "web_site_capture", "args": { "widths": [1280, 768, 390] }, "why": "full-page PNGs + rendered HTML + fonts/colours/spacing tokens" },
+        { "tool": "web_page_states_capture", "args": { "max_states": 12 }, "why": "menus, pop-ups, tabs (parts palette, code tabs, serial monitor)" },
+        { "tool": "web_page_screenshot_take", "args": {}, "why": "current-state PNG for the canvas after opening a sample project" },
+        { "tool": "web_snapshots_compare", "args": {}, "why": "diff captures across widths to see the responsive rules" }
+      ],
+      "checks": [
+        { "en": "three screenshots per page exist in capture/", "zh": "capture/ 中每页有三档宽度截图" },
+        { "en": "design tokens list fonts, colours and spacing", "zh": "设计令牌包含字体、颜色与间距" }
+      ]
+    },
+    {
+      "id": "flow-record",
+      "title": { "en": "Record the editor interaction flow", "zh": "录制编辑器交互流程" },
+      "mode": "clean",
+      "goal": {
+        "en": "Script a walkthrough: open the Arduino Blink starter, press Play, open the serial monitor, drag a part.",
+        "zh": "脚本化走查：打开 Arduino Blink 示例、点 Play、打开串口监视器、拖拽一个元件。"
+      },
+      "steps": [
+        { "tool": "web_walkthrough_check", "args": { "script": "goto https://wokwi.com/projects/new/arduino-uno; wait 3000; click role=button name=Play; wait 4000; click text=Serial Monitor; wait 1500" }, "why": "validate the script before running" },
+        { "tool": "web_walkthrough_record", "args": { "script": "goto https://wokwi.com/projects/new/arduino-uno; wait 3000; click role=button name=Play; wait 4000; click text=Serial Monitor; wait 1500" }, "why": "record screenshots + DOM + network timeline per step" }
+      ],
+      "checks": [
+        { "en": "every step has before/after screenshots and a DOM summary", "zh": "每一步都有前后截图与 DOM 摘要" }
+      ]
+    },
+    {
+      "id": "js-anatomy",
+      "title": { "en": "Anatomy of the front-end modules (deep)", "zh": "前端模块解剖（Deep）" },
+      "mode": "deep",
+      "goal": {
+        "en": "Map the bundled app graph: chunk graph, module boundaries, restored readable sources, and what actually runs.",
+        "zh": "映射打包后的应用图：chunk 图、模块边界、还原可读源码，以及真正运行的部分。"
+      },
+      "steps": [
+        { "tool": "web_site_open", "args": { "url": "https://wokwi.com", "widths": [1280] }, "why": "open the live site" },
+        { "tool": "web_page_js_analyze", "args": {}, "why": "chunk graph + module boundaries + bundler fingerprint" },
+        { "tool": "web_modules_trace", "args": {}, "why": "ES module import graph of the loaded scripts" },
+        { "tool": "web_scripts_save", "args": {}, "why": "write captured scripts to disk as a target" },
+        { "tool": "js_sources_restore", "args": {}, "why": "split webpack/esbuild tables into one readable file per module" },
+        { "tool": "js_app_map", "args": {}, "why": "application graph: UI surfaces, state stores, API endpoints" },
+        { "tool": "js_runtime_code_match", "args": {}, "why": "which static modules actually load, and which functions run" },
+        { "tool": "web_coverage_measure", "args": { "window_ms": 12000 }, "why": "per-script function coverage while the simulator runs" }
+      ],
+      "checks": [
+        { "en": "js_app_map names the editor state store and the compile/serve endpoints", "zh": "js_app_map 给出编辑器状态库与编译/服务端点" }
+      ]
+    },
+    {
+      "id": "behavior-taps",
+      "title": { "en": "Runtime behaviour taps (deep)", "zh": "运行时行为探针（Deep）" },
+      "mode": "deep",
+      "goal": {
+        "en": "Watch the page while the simulator runs: network outlines, console entries, listeners, and the compile/build round-trips.",
+        "zh": "在仿真器运行时观察页面：网络请求轮廓、控制台输出、事件监听器，以及编译/构建往返。"
+      },
+      "steps": [
+        { "tool": "web_site_open", "args": { "url": "https://wokwi.com/projects/new/arduino-uno", "widths": [1280] }, "why": "open a project page" },
+        { "tool": "web_page_watch", "args": { "window_ms": 15000 }, "why": "network request outlines + console timeline" },
+        { "tool": "web_listeners_list", "args": { "selector": "button" }, "why": "which DOM events drive the editor controls" },
+        { "tool": "web_mcp_tools_list", "args": {}, "why": "best effort: any tools the page advertises" }
+      ],
+      "checks": [
+        { "en": "the network timeline shows the compile endpoint and the serial data channel", "zh": "网络时间线能看到编译端点与串口数据通道" }
+      ]
+    },
+    {
+      "id": "offline-standin",
+      "title": { "en": "Offline stand-in for the rebuilt front end", "zh": "为复刻前端准备离线替身" },
+      "mode": "clean",
+      "goal": {
+        "en": "Turn a recorded .har of the original into a stand-in server so your rebuilt front end runs without the real backend.",
+        "zh": "把原站录制的 .har 变成替身服务器，让复刻前端在没有真实后端时也能跑。"
+      },
+      "steps": [
+        { "tool": "web_walkthrough_record", "args": { "script": "goto https://wokwi.com; wait 5000; click role=button name=Play; wait 6000", "save_har": true }, "why": "record requests while the simulator runs" },
+        { "tool": "web_standin_build", "args": { "har": "capture/walkthrough.har" }, "why": "write standin.json: routes, methods, recorded answers" },
+        { "tool": "web_standin_start", "args": {}, "why": "serve the stand-in on loopback; point the rebuilt front end at it" }
+      ],
+      "checks": [
+        { "en": "web_standin_show answers requests and lists uncovered paths", "zh": "web_standin_show 能应答请求并列出未覆盖路径" }
+      ]
+    },
+    {
+      "id": "diagram-format",
+      "title": { "en": "Dissect diagram.json (offline)", "zh": "拆解 diagram.json（离线）" },
+      "mode": "deep",
+      "goal": {
+        "en": "Understand the circuit format itself from a sample project file. Verified on craft-anything 0.6.1: clean room refuses file targets (feature_missing/clean_room), so this recipe needs deep mode; clean-room users should study the format from docs.wokwi.com instead.",
+        "zh": "直接从示例工程文件理解电路格式本身。在 craft-anything 0.6.1 上实测：净室模式会拒绝文件目标（feature_missing/clean_room），所以本方案需要 Deep；净室用户请改为从 docs.wokwi.com 研究格式。"
+      },
+      "steps": [
+        { "tool": "core_target_open", "args": { "path": "samples/blink/diagram.json" }, "why": "open a diagram.json as the target (deep mode)" },
+        { "tool": "core_session_show", "args": {}, "why": "session + evidence state" },
+        { "tool": "core_evidence_show", "args": { "detail": "summary" }, "why": "structured findings about the format" }
+      ],
+      "checks": [
+        { "en": "parts/connections/serialMonitor keys and the wire placement mini-language are identified", "zh": "识别出 parts/connections/serialMonitor 键与连线布线小语言" }
+      ],
+      "note": {
+        "en": "The CLI's dashed subcommands are one-shot per process: session state does not survive between craft-anything-cli invocations, so multi-step recipes must run inside one MCP session. wokwi-cli lint diagram.json is the external second opinion (needs wokwi-cli installed separately).",
+        "zh": "CLI 的短横线子命令每进程一次性：会话状态不会跨 craft-anything-cli 调用保留，多步方案必须在一个 MCP 会话内执行。wokwi-cli lint diagram.json 可作为外部第二意见（需单独安装 wokwi-cli）。"
+      }
+    },
+    {
+      "id": "rebuild",
+      "title": { "en": "Rebuild your own Wokwi-style simulator", "zh": "重建自己的 Wokwi 风格仿真器" },
+      "mode": "build",
+      "goal": {
+        "en": "Start a rebuild from a preset, then check the build against the original at three widths.",
+        "zh": "从预设发起重建，然后在三种宽度下用检查对比复刻与原版。"
+      },
+      "steps": [
+        { "tool": "rebuild_start", "args": { "request": "use the wokwi_rebuild preset request", "rounds": 1 }, "why": "the builder agent builds app/ from capture evidence" },
+        { "tool": "rebuild_status", "args": {}, "why": "poll the build" },
+        { "tool": "web_pixels_compare", "args": {}, "why": "pixel compare rebuilt page vs original screenshot per width" },
+        { "tool": "project_preview", "args": {}, "why": "serve the rebuilt site on loopback" }
+      ],
+      "checks": [
+        { "en": "parts palette, canvas, play controls and serial monitor all render", "zh": "元件面板、画布、运行控制与串口监视器都能渲染" },
+        { "en": "LED repaint is throttled (PWM + refresh-rate case)", "zh": "LED 重绘做了节流（PWM + 刷新率难点）" }
+      ]
+    }
+  ]
+}

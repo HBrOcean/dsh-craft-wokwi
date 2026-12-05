@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "title": "Craft Wokwi",
+    "description": "Bridges the local Craft Anything CLI into DeepSeek Harness (mcp__craft__* tools) and ships a Wokwi dissection pack: UI capture, interaction walkthroughs, front-end anatomy, the diagram.json format, and preset rebuilds of a Wokwi-style simulator."
+  },
+  "page": {
+    "title": "Craft Wokwi",
+    "intro": "Dissect Wokwi with Craft Anything, then have a coding agent rebuild your own Wokwi-style simulator.",
+    "cli": "CLI",
+    "mcp": "MCP tools",
+    "project": "Projects",
+    "refresh": "Refresh",
+    "missing": "craft-anything-cli is not installed yet. Run the craft_install tool (or scripts/install-cli.mjs / install-cli.ps1), then reload the plugin.",
+    "recipes": "Dissection recipes",
+    "knowledge": "Knowledge pack",
+    "mode": "Analysis mode",
+    "clean": "Clean room: nothing inside a target is read — only what a visitor sees.",
+    "deep": "Deep: every tool may read code, files and page source, for private use."
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "dsh-craft-wokwi",
+  "version": "0.1.0",
+  "description": "Craft Anything × Wokwi for DeepSeek Harness: bridges the local craft-anything CLI into DSH as mcp__craft__* tools and ships a Wokwi dissection pack — clean-room/deep recipes that study the Wokwi electronics simulator (UI capture, interaction walkthroughs, front-end anatomy, diagram.json format, offline stand-in) and preset rebuilds of a Wokwi-style simulator, with a status page, a clean/deep mode switch and a SHA256-verified CLI installer.",
+  "engines": {
+    "dsh": ">=0.2.1-rc.2"
+  },
+  "contributes": {
+    "tools": [
+      "craft_status",
+      "craft_cli",
+      "craft_install",
+      "craft_mode",
+      "craft_bridge",
+      "wokwi_recipes",
+      "wokwi_notes",
+      "wokwi_rebuild"
+    ],
+    "mcp": [
+      "craft"
+    ],
+    "commands": [],
+    "skills": []
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "craft-anything",
+    "wokwi",
+    "avr8js",
+    "diagram-json",
+    "mcp",
+    "reverse-engineering"
+  ]
+}

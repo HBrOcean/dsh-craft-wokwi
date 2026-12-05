@@ -1,0 +1,181 @@
+{
+  "id": "wokwi-knowledge",
+  "version": "1.0.0",
+  "title": {
+    "en": "Wokwi dissection notes (clean-room study pack)",
+    "zh": "Wokwi 拆解知识包（净室研究材料）"
+  },
+  "intro": {
+    "en": "Distilled, source-level facts about how the Wokwi electronics simulator is built. Bake these into rebuild requests so the builder agent starts from the real architecture instead of guessing. Study targets are examined with Craft Anything tools; rebuilds recreate layout and behaviour from evidence and must not copy logos, artwork or text.",
+    "zh": "从公开资料与真实工具探针中提炼的 Wokwi 电子仿真器构建原理。把这份材料带进 rebuild 请求，让构建智能体从真实架构出发而不是瞎猜。研究目标请用 Craft Anything 工具检查；重建只复刻布局与行为，不得复制 Logo、美术与文案。"
+  },
+  "architecture": {
+    "title": { "en": "Five-layer architecture", "zh": "五层架构" },
+    "layers": [
+      {
+        "name": "User code layer",
+        "zh": "用户代码层",
+        "detail": {
+          "en": "Firmware written in C/C++ (Arduino), MicroPython/CircuitPython or Rust; compiled to a binary per board.",
+          "zh": "用户固件：C/C++（Arduino）、MicroPython/CircuitPython 或 Rust；按板型编译为二进制。"
+        }
+      },
+      {
+        "name": "Circuit configuration layer",
+        "zh": "电路配置层",
+        "detail": {
+          "en": "diagram.json declares parts, attributes and connections; the schematic layer derives a netlist from it.",
+          "zh": "diagram.json 声明元件、属性与连线；原理图层据此推导网表。"
+        }
+      },
+      {
+        "name": "Simulation engines",
+        "zh": "仿真引擎层",
+        "detail": {
+          "en": "avr8js (AVR: ATmega328P/2560, ATtiny85), rp2040js (Cortex-M0+), ESP32 engine (Xtensa LX6/LX7 + RISC-V), STM32 (Cortex-M). Binaries load into the matching core simulator.",
+          "zh": "avr8js（AVR：ATmega328P/2560、ATtiny85）、rp2040js（Cortex-M0+）、ESP32 引擎（Xtensa LX6/LX7 + RISC-V）、STM32（Cortex-M）。固件二进制载入对应内核仿真器。"
+        }
+      },
+      {
+        "name": "Peripheral + UI layer",
+        "zh": "外设与界面层",
+        "detail": {
+          "en": "GPIO/UART/I2C/SPI/PWM/ADC emulation wired to on-screen parts; parts are Lit web components (wokwi-elements) that subscribe to engine events.",
+          "zh": "GPIO/UART/I2C/SPI/PWM/ADC 仿真接到屏幕元件；元件是 Lit Web Component（wokwi-elements），订阅引擎事件刷新。"
+        }
+      },
+      {
+        "name": "CLI / headless layer",
+        "zh": "CLI / 无头层",
+        "detail": {
+          "en": "wokwi-cli runs the same scene headless: lint diagram.json, build/compile, run scenarios, CI screenshots.",
+          "zh": "wokwi-cli 以无头方式跑同一场景：lint diagram.json、编译构建、运行场景、CI 截图。"
+        }
+      }
+    ]
+  },
+  "diagramJson": {
+    "title": { "en": "diagram.json circuit format", "zh": "diagram.json 电路格式" },
+    "root": {
+      "version": 1,
+      "author": "string",
+      "editor": "wokwi",
+      "parts": ["..."],
+      "connections": ["..."],
+      "serialMonitor": { "stdout": "..." }
+    },
+    "part": {
+      "id": "unique, e.g. led1 / uno",
+      "type": "part type string, e.g. wokwi-led",
+      "left": "x coordinate in px",
+      "top": "y coordinate in px",
+      "attrs": "part-specific attributes object",
+      "rotate": "0|90|180|270",
+      "hide": false
+    },
+    "connection": {
+      "tuple": "[\"led1:A\", \"uno:13\", \"green\", [\"v10\", \"h5\", \"*\"]]",
+      "source": "partId:pinName",
+      "target": "partId:pinName",
+      "color": "wire color name; empty string hides the wire",
+      "placement": "wire routing mini-language: v{px} down / h{px} right; '*' switches from source side to target side"
+    },
+    "validation": {
+      "en": "wokwi-cli lint diagram.json catches unknown part types, invalid pins, duplicate ids and malformed connections.",
+      "zh": "wokwi-cli lint diagram.json 可发现未知元件类型、非法引脚、重复 id 与畸形连线。"
+    }
+  },
+  "partRegistry": {
+    "title": { "en": "Part type registry (subset)", "zh": "元件类型注册表（节选）" },
+    "mcu": [
+      { "type": "wokwi-arduino-uno", "board": "Arduino Uno R3", "arch": "AVR ATmega328P" },
+      { "type": "wokwi-arduino-mega", "board": "Arduino Mega 2560", "arch": "AVR ATmega2560" },
+      { "type": "wokwi-arduino-nano", "board": "Arduino Nano", "arch": "AVR ATmega328P" },
+      { "type": "wokwi-attiny85", "board": "ATtiny85", "arch": "AVR" },
+      { "type": "wokwi-pi-pico", "board": "Raspberry Pi Pico", "arch": "ARM Cortex-M0+ (RP2040)" },
+      { "type": "board-esp32-devkit-c-v4", "board": "ESP32 DevKit C v4", "arch": "Xtensa LX6" },
+      { "type": "board-esp32-c3-devkitm-1", "board": "ESP32-C3", "arch": "RISC-V" },
+      { "type": "board-esp32-s3-devkitc-1", "board": "ESP32-S3", "arch": "Xtensa LX7" },
+      { "type": "board-st-nucleo-c031c6", "board": "STM32 Nucleo C031C6", "arch": "ARM Cortex-M0+" }
+    ],
+    "ledDisplay": [
+      { "type": "wokwi-led", "iface": "GPIO" },
+      { "type": "wokwi-neopixel", "iface": "single-wire WS2812 (pins VDD/DIN/VSS/DOUT)" },
+      { "type": "wokwi-led-strip", "iface": "single-wire WS2812, attrs pixels/pixelShape/pixelSize; daisy-chain via DOUT->DIN" },
+      { "type": "wokwi-led-ring", "iface": "single-wire WS2812" },
+      { "type": "wokwi-led-matrix", "iface": "WS2812, attrs rows/cols/layout(progressively|serpentine)/brightness/pixelShape" },
+      { "type": "wokwi-lcd1602", "iface": "parallel/I2C" },
+      { "type": "board-ssd1306", "iface": "I2C OLED 128x64" },
+      { "type": "wokwi-ili9341", "iface": "SPI TFT 320x240" }
+    ],
+    "sensors": [
+      { "type": "wokwi-dht22", "iface": "1-Wire" },
+      { "type": "wokwi-hc-sr04", "iface": "GPIO trigger/echo" },
+      { "type": "wokwi-mpu6050", "iface": "I2C" },
+      { "type": "wokwi-pushbutton", "iface": "GPIO" },
+      { "type": "wokwi-potentiometer", "iface": "ADC" },
+      { "type": "wokwi-analog-joystick", "iface": "ADC" }
+    ]
+  },
+  "peripheralMatrix": {
+    "title": { "en": "Peripheral support by engine", "zh": "各引擎外设支持矩阵" },
+    "header": ["peripheral", "ESP32", "AVR", "RP2040", "STM32"],
+    "rows": [
+      ["GPIO", "yes", "yes", "yes", "yes"],
+      ["UART", "yes", "yes", "yes", "yes"],
+      ["I2C", "yes (master)", "yes (master)", "yes (master)", "yes (master)"],
+      ["SPI", "yes (master)", "yes (master)", "yes (master)", "yes (master)"],
+      ["PWM", "yes (LEDC)", "yes (timer)", "yes", "no"],
+      ["ADC", "yes", "yes", "yes", "yes"],
+      ["WiFi", "yes", "no", "no", "no"],
+      ["USB", "yes (CDC)", "no", "yes (CDC)", "no"],
+      ["DMA", "yes", "no", "yes", "no"]
+    ],
+    "note": {
+      "en": "LED rendering is the classic hard case: PWM + human screen refresh rates — a rebuilt clone must throttle LED repaints like the original.",
+      "zh": "LED 渲染是经典难点：PWM 叠加人眼刷新率——复刻版必须像原版一样节流 LED 重绘。"
+    }
+  },
+  "repos": [
+    { "repo": "wokwi/wokwi-elements", "what": "Lit web components for the on-screen parts (the part renderer library)" },
+    { "repo": "wokwi/avr8js", "what": "TypeScript AVR (8-bit) simulator core, runs in browser/Node" },
+    { "repo": "wokwi/rp2040js", "what": "Raspberry Pi Pico (RP2040, Cortex-M0+) emulator in TypeScript" },
+    { "repo": "wokwi/wokwi-cli", "what": "headless scene runner: lint/build/run/CI screenshots" },
+    { "repo": "wokwi/wokwi-docs", "what": "documentation incl. diagram.json format and part reference" }
+  ],
+  "studyTargets": [
+    {
+      "id": "wokwi-app",
+      "url": "https://wokwi.com",
+      "what": {
+        "en": "the simulator web app: editor, parts palette, canvas, play controls, serial monitor",
+        "zh": "仿真器 Web 应用：编辑器、元件面板、画布、运行控制、串口监视器"
+      },
+      "toolsets": ["browser", "javascript"]
+    },
+    {
+      "id": "wokwi-elements-docs",
+      "url": "https://docs.wokwi.com/parts/wokwi-led",
+      "what": { "en": "per-part docs: pins, attributes — the contract a rebuilt part must honour", "zh": "元件文档：引脚与属性——复刻元件必须遵守的契约" },
+      "toolsets": ["browser"]
+    },
+    {
+      "id": "avr8js",
+      "url": "https://github.com/wokwi/avr8js",
+      "what": { "en": "open-source AVR core: the cleanest legal reference for the engine layer", "zh": "开源 AVR 内核：引擎层最干净的合法参考" },
+      "toolsets": ["formats", "javascript"]
+    }
+  ],
+  "cleanRoomRules": {
+    "en": [
+      "Study what a visitor can see (screenshots, DOM, layout, tokens) in clean room; only switch to deep mode for code you are allowed to read (wokwi's own open-source repos are MIT/ISC — reading them is fine).",
+      "Never copy wokwi logos, part artwork or marketing text into a rebuild; redraw symbols or use your own.",
+      "Name your rebuild clearly as an independent work; diagram.json as a file format is a factual interface, recreating a compatible format is fine."
+    ],
+    "zh": [
+      "净室模式下只研究访客可见的内容（截图、DOM、布局、设计令牌）；只对允许阅读的代码开 Deep（wokwi 开源仓库本身是 MIT/ISC，读它们没问题）。",
+      "重建中绝不复制 wokwi 的 Logo、元件美术与营销文案；符号请重绘或使用自制素材。",
+      "把复刻作品明确命名为独立作品；diagram.json 作为文件格式是事实接口，实现兼容格式没有问题。"
+    ]
+  }
+}

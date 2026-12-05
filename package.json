@@ -1,0 +1,75 @@
+{
+  "name": "dsh-craft-wokwi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Craft Anything × Wokwi for DeepSeek Harness: MCP bridge to the local craft-anything CLI (mcp__craft__*) plus a Wokwi dissection pack — clean-room/deep recipes that dissect the Wokwi electronics simulator (UI capture, walkthroughs, JS anatomy, diagram.json format) and preset rebuilds of a Wokwi-style simulator, with a status page and a SHA256-verified CLI installer. 把 Craft Anything 接入 DSH，并内置拆解 Wokwi 的工作流与知识包。",
+  "license": "MIT",
+  "author": "HBrOcean",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HBrOcean/dsh-craft-wokwi.git"
+  },
+  "icon": "./icon.svg",
+  "engines": {
+    "dsh": ">=0.2.1-rc.2"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "craft-anything",
+    "artcraft",
+    "wokwi",
+    "simulator",
+    "reverse-engineering",
+    "mcp"
+  ],
+  "exports": {
+    ".": "./host/index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "host/index.js",
+    "host/http-auth.mjs",
+    "host/update.mjs",
+    "client.js",
+    "cordis.patch.yml",
+    "dsh.plugin.json",
+    "locale/*.json",
+    "wokwi/knowledge.json",
+    "wokwi/recipes.json",
+    "samples/blink/diagram.json",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "scripts/install-cli.ps1",
+    "scripts/install-cli.mjs",
+    "scripts/mcp-bridge.cjs",
+    "scripts/restart-dsh.mjs"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/dsh-mcp-client": ">=0.2.0-rc.2"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-mcp-client": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}
